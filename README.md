@@ -54,6 +54,24 @@ val hits = Bvh.traverse tree { origin=(~10.0,0.0,0.0), dir=(1.0,0.0,0.0) }
 val near = Bvh.nearest tree (4.9, 0.2, 0.0)   (* SOME 1 *)
 ```
 
+## Example
+
+`make example` builds and runs [`examples/demo.sml`](examples/demo.sml), which
+builds a BVH over five boxes and exercises box math, ray traversal, nearest-
+neighbour query, and single-box ray hit-testing (output is byte-identical
+under MLton and Poly/ML):
+
+```
+count = 5
+depth = 4
+treeBounds: min=(0.00, 0.00, 0.00) max=(11.00, 11.00, 11.00)
+boxOfPoints: min=(0.00, ~2.00, 0.00) max=(3.00, 4.00, 5.00)
+surfaceArea(obj1) = 6.00
+traverse hits: [1,2]
+nearest to (5.50, 0.50, 0.90) = 2
+hitBox(obj2, ray2) t = 5.00
+```
+
 ## How it works
 
 - `hitBox` intersects the ray with each of the three coordinate slabs, keeps the
