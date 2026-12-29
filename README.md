@@ -76,8 +76,9 @@ hitBox(obj2, ray2) t = 5.00
 
 - `hitBox` intersects the ray with each of the three coordinate slabs, keeps the
   overlapping `[tmin, tmax]` interval, and returns the entry parameter (clamped
-  to `0.0` when the origin is inside). Rays parallel to an axis are handled by
-  the degenerate-slab check, so **direction matters** — a ray aimed away from
+  to `0.0` when the origin is inside). `dir` need not be normalised: only a
+  component that is exactly zero counts as parallel to its slab. Those are handled
+  by the degenerate-slab check, so **direction matters** — a ray aimed away from
   the box misses.
 - `build` recursively splits objects at the **median** along the longest axis of
   the centroid spread, producing a binary tree of nodes (interior boxes) and
