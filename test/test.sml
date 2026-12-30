@@ -43,6 +43,32 @@ fun run () = let
   val tin = B.hitBox box01 { origin=(0.0,0.0,0.0), dir=(1.0,0.0,0.0) }
   val () = checkRealTol 1E~9 "inside t = 0" (0.0, valOf tin)
 
+  (* ---- slow rays: direction components far below 1 ---- *)
+  val () = section "hitBox tiny direction components"
+  fun hitT (org, dir) = B.hitBox box01 { origin=org, dir=dir }
+  fun checkT name (expected, r) =
+    check name (case r of
+                    SOME t => Real.abs (t - expected) <= 1E~9 * expected
+                  | NONE => false)
+  val () = checkT "dir 1e~11" (2.0E11, hitT ((~3.0,0.0,0.0), (1.0E~11,0.0,0.0)))
+  val () = checkT "dir 1e~13" (2.0E13, hitT ((~3.0,0.0,0.0), (1.0E~13,0.0,0.0)))
+  val () = checkT "dir ~1e~13" (2.0E13, hitT ((3.0,0.0,0.0), (~1.0E~13,0.0,0.0)))
+  val () = checkT "dir 1e~200 on y" (2.0E200, hitT ((0.0,~3.0,0.0), (0.0,1.0E~200,0.0)))
+  val () = checkT "long ray with one tiny component"
+             (2.0E13, hitT ((~2.0E13,~2.0,0.0), (1.0,1.0E~13,0.0)))
+  val () = check "tiny component aimed away misses"
+             (not (Option.isSome (hitT ((~3.0,0.0,0.0), (~1.0E~13,0.0,0.0)))))
+  val () = check "entry parameter past the largest real misses"
+             (not (Option.isSome (hitT ((~3.0,0.0,0.0), (1.0E~309,0.0,0.0)))))
+  val () = checkT "zero component, origin on the slab face"
+             (2.0, hitT ((~3.0,1.0,0.0), (1.0,0.0,0.0)))
+  val () = checkT "negative zero component, origin on the slab face"
+             (2.0, hitT ((~3.0,~1.0,0.0), (1.0,~0.0,0.0)))
+  val () = check "zero component outside the slab misses"
+             (not (Option.isSome (hitT ((~3.0,1.5,0.0), (1.0,0.0,0.0)))))
+  val () = check "negative zero component outside the slab misses"
+             (not (Option.isSome (hitT ((~3.0,1.5,0.0), (1.0,~0.0,0.0)))))
+
   (* ---- build a small scene ---- *)
   val () = section "tree build / bounds / count / depth"
   fun cubeAt (id, (x,y,z)) =

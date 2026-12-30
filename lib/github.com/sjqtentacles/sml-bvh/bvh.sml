@@ -34,9 +34,11 @@ struct
 
   (* ---- slab intersection ---- *)
 
-  (* returns SOME (tmin, tmax) or NONE *)
+  (* returns SOME (tmin, tmax) or NONE. Only an exactly zero component is
+     parallel to the slab: `dir` need not be normalised, so a tiny one still
+     reaches the slab, at a large parameter. *)
   fun slabInterval (lo, hi) (org, d) =
-    if Real.abs d < 1.0E~12 then
+    if Real.== (d, 0.0) then
       if org < lo orelse org > hi then NONE else SOME (Real.negInf, Real.posInf)
     else
       let val ta = (lo - org) / d
@@ -60,6 +62,8 @@ struct
           NONE => NONE
         | SOME (tmin, tmax) =>
             if tmax < 0.0 then NONE
+            (* the entry parameter is too large for a real *)
+            else if Real.== (tmin, Real.posInf) then NONE
             else SOME (if tmin < 0.0 then 0.0 else tmin)
     end
 
